@@ -6,6 +6,8 @@ from typing import NamedTuple, Sequence
 # the displayed figures get scaled down to this width so they fit on a screen
 FIGURE_WIDTH = 800
 
+SIFT_CONTRAST = 0.01
+
 class ImageFeatures(NamedTuple):
     path: Path              # which image these features came from
     keypoints: Sequence     # SIFT keypoints, position + scale + orientation
@@ -13,7 +15,8 @@ class ImageFeatures(NamedTuple):
 
 def detect_features(pathname: Path):
     ''' SIFT keypoints and descriptors for every image in pathname '''
-    sift = cv2.SIFT_create()
+    # the default 0.04 drops the faint concrete texture, and the floor carries most of the matches
+    sift = cv2.SIFT_create(contrastThreshold=SIFT_CONTRAST)
 
     features = []
     for path in sorted(pathname.rglob("*")):

@@ -11,6 +11,19 @@ class CalibrationResult(NamedTuple):
     rvecs: Sequence     # per-view rotation vectors
     tvecs: Sequence     # per-view translation vectors
 
+def load_calibration(pathname: Path, cache: Path):
+    ''' camera matrix and distortion, calibrating only if cache doesn't exist yet '''
+    if cache.exists():
+        saved = np.load(cache)
+        return saved['mtx'], saved['dist']
+
+    calib = calibrate_camera(pathname)
+    print(f'calibrated from {calib.views} views, RMS reprojection error {calib.rms:.3f} px')
+
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(cache, mtx=calib.mtx, dist=calib.dist, rms=calib.rms)
+    return calib.mtx, calib.dist
+
 def calibrate_camera(pathname: Path, pattern_size=(9, 6)):
     # Termination criteria for ending our algorithm
     criteria = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.001)
